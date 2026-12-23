@@ -68,3 +68,7 @@ APP_EVENTS_CACHE=/tmp/events.php
 APP_ROUTES_CACHE=/tmp/routes.php
 VIEW_COMPILED_PATH=/tmp/framework/views
 ```
+
+## Live Demo
+
+Buka /demo.html untuk mencoba dashboard simulasi tanpa akun. Halaman statis ini memakai data contoh di sessionStorage tab pengunjung dan tidak mengakses API maupun data akun. Pilih Atur ulang untuk memulihkan data contoh. Semua rute data Laravel tetap membutuhkan autentikasi.

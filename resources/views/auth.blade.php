@@ -11,8 +11,8 @@
 <div class="p-7 sm:p-12 my-auto space-y-6">
 @if(config('app.waiting_database'))
 <h2 class="text-2xl">Pratinjau dashboard</h2>
-<a href="/dashboard.jpg" target="_blank" rel="noopener" class="block"><img alt="Contoh dashboard dengan data simulasi" class="w-full rounded-lg border" src="/dashboard.jpg"><span class="link inline-block mt-2">Perbesar contoh tampilan</span></a>
-<div role="status" class="bad p-4 rounded-lg">Pendaftaran dan login belum aktif. Aplikasi sedang menunggu koneksi MySQL.</div>
+<a href="/demo.html" class="block"><img alt="Contoh dashboard dengan data simulasi" class="w-full rounded-lg border" src="/dashboard.jpg"><span class="link inline-block mt-2">Buka Live Demo</span></a>
+<div role="status" class="bad p-4 rounded-lg">Login online belum aktif. Coba dashboard dengan data contoh yang hanya tersimpan di tab ini.</div>
 @else
 <h2 class="text-2xl">{{$register?'Buat akun':'Selamat datang kembali'}}</h2>
 <form method="post" class="space-y-4">@csrf

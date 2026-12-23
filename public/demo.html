@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Demo · Manajer Mahasiswa</title>
+<link rel="stylesheet" href="/app.css"><script defer src="/alpine.js"></script>
+<script>
+const day = (offset=0) => new Date(Date.now()+25200000+offset*86400000).toISOString().slice(0,10);
+const shift = (date,n) => new Date(Date.parse(date)+n*86400000).toISOString().slice(0,10);
+const dateText = s => s.slice(0,10).split('-').reverse().join('/');
+function sample(){
+  return {
+    start:day(), duration:7, incoming:850000, savings:100000, bills:50000,
+    expenses:[['Makan',45000,'Makan siang dan malam'],['Transportasi',18000,'Bus ke kampus'],['Kuliah',22000,'Cetak laporan']].map(([category,amount,note],id)=>({category,amount,note,id,date:day()})),
+    tasks:[['Wireframe aplikasi','Desain Interaksi',1],['Laporan praktikum','Basis Data',2],['Presentasi tim','Manajemen Proyek',4]].map(([title,course,i],id)=>({title,course,id,due:day(i)+'T15:00',priority:id?'Sedang':'Tinggi',hours:2,status:'Belum mulai'})),
+    history:[]
+  }
+}
+function demo(){
+  const key='mm-demo-v1';
+  let state=sample();
+  try{state=JSON.parse(sessionStorage.getItem(key))||state}catch{}
+  return {
+    data:state,page:'home',filter:'Semua',expense:{},task:{},cycle:{},message:'',today:day(),
+    money(n){return 'Rp '+n.toLocaleString('id-ID',{maximumFractionDigits:2})},
+    dateText,
+    get end(){return shift(this.data.start,this.data.duration-1)},
+    get remaining(){return Math.max(1,1+(Date.parse(this.end)-Date.parse(this.today))/86400000)},
+    get available(){return this.data.incoming-this.data.savings-this.data.bills},
+    get total(){return this.data.expenses.reduce((sum,e)=>sum+e.amount,0)},
+    get balance(){return this.available-this.total},
+    get status(){return this.balance<0?'Melebihi anggaran':this.balance===0||this.balance/this.remaining<.8*this.available/this.data.duration?'Perlu hemat':'Aman'},
+    get categories(){
+      const groups=new Map();
+      for(const e of this.data.expenses)groups.set(e.category,(groups.get(e.category)||0)+e.amount);
+      return [...groups].sort((a,b)=>b[1]-a[1])
+    },
+    get timeline(){
+      const home=this.page==='home';
+      return this.data.tasks.filter(t=>home?t.status!=='Selesai':this.filter==='Semua'||this.filter===t.status)
+        .sort((a,b)=>(a.status==='Selesai')-(b.status==='Selesai')||a.due.localeCompare(b.due)).slice(0,home?4:undefined)
+    },
+    badge(t){
+      if(t.status==='Selesai')return 'Selesai';
+      const hours=(Date.parse(t.due+':00+07:00')-Date.now())/3600000;
+      if(hours<0)return 'Terlambat';
+      if(t.due.startsWith(this.today))return 'Hari ini';
+      return hours<24?Math.ceil(hours)+' jam lagi':Math.ceil(hours/24)+' hari lagi'
+    },
+    go(page){this.page=page;this.message='';window.scrollTo(0,0)},
+    save(page='home'){
+      this.go(page);
+      try{sessionStorage.setItem(key,JSON.stringify(this.data))}catch{this.message='Browser tidak dapat menyimpan perubahan setelah halaman dimuat ulang.'}
+    },
+    reset(){if(confirm('Kembalikan seluruh isi demo ke data contoh?')){this.data=sample();this.filter='Semua';this.save()}},
+    editExpense(e){this.expense=e?{...e}:{id:Date.now(),category:'',amount:null,note:'',date:this.today};this.go('expense')},
+    editTask(t){this.task=t?{...t}:{id:Date.now(),title:'',course:'',hours:1,due:day(1)+'T15:00',priority:'Sedang',status:'Belum mulai'};this.go('task')},
+    put(type,item){
+      const list=this.data[type],i=list.findIndex(v=>v.id===item.id);
+      if(i<0)list.unshift({...item});else list[i]={...item};
+      if(type==='expenses')list.sort((a,b)=>b.date.localeCompare(a.date));
+      this.filter='Semua';this.save(type==='tasks'?'tasks':'home')
+    },
+    remove(type,id){if(confirm('Hapus catatan demo ini?')){this.data[type]=this.data[type].filter(v=>v.id!==id);this.save(this.page)}},
+    newCycle(){this.cycle={start:day(),duration:7,incoming:null,savings:0,bills:0};this.go('cycle')},
+    startCycle(){
+      const c=this.cycle;
+      if(c.savings+c.bills>c.incoming){this.message='Alokasi melebihi kiriman.';return}
+      if(shift(c.start,c.duration-1)<this.today){this.message='Periode sudah berakhir.';return}
+      this.data.history.unshift({start:this.data.start,end:this.end,incoming:this.data.incoming,total:this.total,balance:this.balance});
+      Object.assign(this.data,c,{expenses:[]});this.save()
+    }
+  }
+}
+</script>
+</head>
+<body x-data="demo()" x-cloak>
+<header class="bg-white border-b">
+<div class="wrap flex items-center gap-4 py-4 flex-wrap">
+<a href="demo.html" class="flex items-center gap-3 text-lg tracking-tight">
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#192f50"/><path d="M8 25V11l10 8 10-8v14" stroke="#f3ca83" stroke-width="3" fill="none"/><path d="M14 10l4 3 4-3" stroke="white" stroke-width="2" fill="none"/></svg>
+Manajer Mahasiswa</a>
+
+<nav class="flex text-[13px] sm:text-sm gap-2 sm:gap-5 order-last w-full sm:w-auto sm:order-none sm:ml-auto justify-between">
+<button @click="go('home')">Hari ini</button><button @click="go('history')">Kiriman</button><button @click="editTask()">Tugas</button><button @click="go('tasks')">Jadwal</button>
+</nav>
+<a class="link ml-auto text-xs" href="https://porto-bagas-delta.vercel.app/#project-manajer-mahasiswa">Portofolio</a>
+</div></header>
+<main class="wrap py-7 sm:py-10 space-y-6">
+<div class="row"><span class="tag">Demo · Data contoh hanya di tab ini</span><button class="link" @click="reset()">Atur ulang</button></div>
+<div x-show="message" role="alert" class="bad p-4 rounded-lg" x-text="message"></div>
+<div class="row" x-show="page==='home'"><div><p class="eyebrow mb-2" x-text="dateText(today)+' · WIB'"></p><h1>Halo, Bagas.</h1></div><button class="ghost" @click="editTask()">+ Tambah tugas</button></div>
+<div x-show="page==='home'||page==='tasks'" :class="page==='home'?'grid lg:grid-cols-[1.4fr_1fr] gap-6 items-start':''">
+<div x-show="page==='home'" class="space-y-6 min-w-0">
+<section class="night rounded-2xl p-6 sm:p-8 space-y-5 num">
+<div class="row"><span x-text="dateText(data.start)+' – '+dateText(end)+' · '+(data.duration===7?'Mingguan':'Bulanan')"></span><span class="tag" :class="status==='Aman'?'':'bad'" x-text="status"></span></div>
+<div><p>Batas belanja harian</p>
+<div class="text-4xl sm:text-5xl tracking-tight font-semibold mt-1" x-text="money(Math.max(0,balance/remaining))"></div></div>
+<div><div class="row text-xs mb-2"><span x-text="'Terpakai '+money(total)"></span><span x-text="'dari '+money(available)"></span></div>
+<div class="rounded h-2 bg-white/20 overflow-hidden"><div class="h-full bg-[#f3ca83]" :style="{width:Math.min(100,total*100/Math.max(1,available))+'%'}"></div></div></div>
+<div class="row"><div><p x-text="'Sisa saldo · '+remaining+' hari'"></p><strong class="text-xl" x-text="money(balance)"></strong></div>
+<button x-show="end>=today" class="gold" @click="editExpense()">+ Catat pengeluaran</button><button x-show="end<today" class="gold" @click="newCycle()">Kiriman baru</button></div>
+</section>
+<section class="panel"><div class="row mb-3"><h2>Pengeluaran</h2><button @click="go('history')" class="link">Rincian kiriman</button></div>
+<p x-show="!data.expenses.length">Belum ada pengeluaran.</p>
+<template x-for="e in data.expenses" :key="e.id"><div class="line row">
+<div><strong x-text="e.category"></strong><p x-text="dateText(e.date)+' · '+(e.note||'Tanpa catatan')"></p></div>
+<div><strong x-text="'− '+money(e.amount)"></strong><div class="flex gap-3 text-xs mt-1"><button class="link" @click="editExpense(e)">Edit</button><button class="text-red-800" @click="remove('expenses',e.id)">Hapus</button></div></div></div></template>
+</section></div>
+<div class="space-y-6 min-w-0">
+<section class="panel">
+<div class="row mb-3"><h2 x-text="page==='tasks'?'Jadwal tugas':'Tenggat terdekat'"></h2>
+<button class="link" x-show="page==='home'" @click="filter='Semua';go('tasks')">Semua tugas</button>
+<button class="btn" x-show="page==='tasks'" @click="editTask()">+ Tambah tugas</button></div>
+<label x-show="page==='tasks'">Filter status<select x-model="filter"><option>Semua</option><option>Belum mulai</option><option>Dikerjakan</option><option>Selesai</option></select></label>
+<p x-show="!timeline.length" class="mt-4">Tidak ada tugas dalam daftar ini.</p>
+<template x-for="t in timeline" :key="t.id"><div class="line space-y-2">
+<div class="row"><button class="text-base" @click="editTask(t)" x-text="t.title"></button><span class="tag" :class="badge(t)==='Terlambat'?'bad':''" x-text="badge(t)"></span></div>
+<p x-text="t.course+' · '+dateText(t.due)+', '+t.due.slice(11)+' WIB'"></p>
+<div x-show="page==='tasks'"><p x-text="t.status+' · Prioritas '+t.priority+' · '+t.hours+' jam'"></p>
+<div class="flex gap-3 mt-2"><button class="link" @click="t.status=t.status==='Selesai'?'Belum mulai':'Selesai';save('tasks')" x-text="t.status==='Selesai'?'Buka kembali':'Tandai selesai'"></button><button @click="editTask(t)">Edit</button><button class="text-red-800" @click="remove('tasks',t.id)">Hapus</button></div></div></div></template>
+</section>
+<section class="panel" x-show="page==='home'"><h2 class="mb-4">Belanja per kategori</h2>
+<template x-for="pair in categories" :key="pair[0]"><div class="mb-4"><div class="row mb-2"><span x-text="pair[0]"></span><strong x-text="money(pair[1])"></strong></div><div class="h-2 rounded bg-slate-100"><div class="h-full rounded bg-[#627da4]" :style="{width:100*pair[1]/total+'%'}"></div></div></div></template>
+<p x-show="!total">Catat pengeluaran untuk melihat ringkasan.</p></section>
+</div></div>
+<form x-show="page==='expense'" class="box" @submit.prevent="put('expenses',expense)">
+<h2>Catat pengeluaran</h2>
+<label>Nominal (Rp)<input name="amount" required type="number" min="1" max="999999999999" x-model.number="expense.amount"></label>
+<label>Kategori<input name="category" required maxlength="60" pattern=".*\S.*" x-model.trim="expense.category" placeholder="Makan, transportasi, buku…"></label>
+<label>Catatan<input name="note" maxlength="500" x-model="expense.note"></label>
+<label>Tanggal<input name="date" type="date" required :min="data.start" :max="today" x-model="expense.date"></label>
+<button class="btn">Simpan pengeluaran</button></form>
+<form x-show="page==='task'" class="box" @submit.prevent="put('tasks',task)">
+<div class="row"><h2>Catatan tugas</h2><button type="button" class="link" @click="go('tasks')">Lihat jadwal</button></div>
+<label>Judul tugas<input name="title" x-model.trim="task.title" required pattern=".*\S.*" maxlength="150"></label>
+<label>Mata kuliah atau proyek<input name="course" x-model.trim="task.course" required pattern=".*\S.*" maxlength="100"></label>
+<div class="pair">
+<label>Prioritas<select x-model="task.priority"><option>Tinggi</option><option>Sedang</option><option>Rendah</option></select></label>
+<label>Estimasi jam<input required x-model.number="task.hours" type="number" min=".01" step=".01" max="9999"></label>
+<label>Tenggat (WIB)<input required x-model="task.due" type="datetime-local"></label>
+<label>Status<select x-model="task.status"><option>Belum mulai</option><option>Dikerjakan</option><option>Selesai</option></select></label>
+</div><button class="btn">Simpan tugas</button></form>
+<section x-show="page==='history'" class="box">
+<div class="row"><h2>Rincian kiriman</h2><button class="btn" @click="newCycle()">+ Kiriman baru</button></div>
+<p x-text="dateText(data.start)+' – '+dateText(end)"></p>
+<div class="line row">Jumlah kiriman<strong x-text="money(data.incoming)"></strong></div>
+<div class="line row">Tabungan<strong x-text="money(data.savings)"></strong></div>
+<div class="line row">Tagihan tetap<strong x-text="money(data.bills)"></strong></div>
+<div class="line row">Pengeluaran<strong x-text="money(total)"></strong></div>
+<div class="line row">Saldo<strong x-text="money(balance)"></strong></div>
+<h2>Riwayat</h2><p x-show="!data.history.length">Belum ada siklus sebelumnya.</p>
+<template x-for="h in data.history"><div class="line"><strong x-text="dateText(h.start)+' – '+dateText(h.end)"></strong><p x-text="'Kiriman '+money(h.incoming)+' · Pengeluaran '+money(h.total)+' · Saldo '+money(h.balance)"></p></div></template></section>
+<form x-show="page==='cycle'" class="box" @submit.prevent="startCycle()">
+<h2>Kiriman baru</h2><p>Siklus sebelumnya akan masuk riwayat saat kiriman baru disimpan.</p>
+<div class="pair"><label>Periode<select x-model.number="cycle.duration"><option value="7">Mingguan · 7 hari</option><option value="30">Bulanan · 30 hari</option></select></label>
+<label>Tanggal mulai<input type="date" x-model="cycle.start" :max="today" required></label></div>
+<label>Jumlah kiriman (Rp)<input name="incoming" type="number" min="1" max="999999999999" x-model.number="cycle.incoming" required></label>
+<div class="pair"><label>Tabungan<input type="number" min="0" x-model.number="cycle.savings" required></label><label>Tagihan tetap<input type="number" min="0" x-model.number="cycle.bills" required></label></div>
+<button class="btn">Mulai siklus</button></form>
+<button x-show="page!=='home'" class="link" @click="go('home')">Kembali ke dashboard</button>
+</main></body></html>
