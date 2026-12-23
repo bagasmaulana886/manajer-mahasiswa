@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"tailwindcss -i resources/css/app.css -o public/app.css --minify && node -e \"require('fs').copyFileSync('node_modules/alpinejs/dist/cdn.min.js','public/alpine.js')\""},"devDependencies":{"tailwindcss":"^3.4.17","alpinejs":"^3.14.9"}}

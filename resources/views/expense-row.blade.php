@@ -1,0 +1,1 @@
+<div class="row"><div><strong>{{$expense->category}}</strong><p>{{$expense->spent_on->format('d/m')}} · {{$expense->note?:'Tanpa catatan'}}</p></div><strong>− {{$cycle->money($expense->amount)}}</strong></div>
