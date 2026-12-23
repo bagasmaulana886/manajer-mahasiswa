@@ -55,3 +55,16 @@ Kirim Accept dan Content-Type application/json. Tambahkan Authorization Bearer d
 Jalankan `php artisan test` memakai SQLite in-memory. Untuk MySQL gunakan database pengujian kosong khusus dengan DB_CONNECTION=mysql dan DB_DATABASE berbeda melalui environment proses. RefreshDatabase membangun ulang tabel pengujian. Jangan gunakan basis data produksi.
 
 Vercel menggunakan api/index.php dan vercel.json. Tetapkan APP_KEY unik, APP_URL, dan DB_URL MySQL sebagai variabel rahasia pada proyek. Alternatifnya gunakan DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME dan DB_PASSWORD. Gunakan TLS sesuai penyedia dan MYSQL_ATTR_SSL_CA bila diperlukan. Jalankan `php artisan migrate --force` dari lingkungan tepercaya yang tersambung ke database tujuan sebelum menerima pengguna. Jangan mengekspos migrasi melalui endpoint web. Sesi dan cache memakai database. Tanpa konfigurasi database, versi produksi menonaktifkan formulir akun dan mengembalikan 503 untuk API.
+
+### Cache pada Vercel
+
+Gunakan direktori sementara yang dapat ditulis oleh fungsi PHP. Masukkan variabel berikut di pengaturan proyek Vercel.
+
+```dotenv
+APP_SERVICES_CACHE=/tmp/services.php
+APP_PACKAGES_CACHE=/tmp/packages.php
+APP_CONFIG_CACHE=/tmp/config.php
+APP_EVENTS_CACHE=/tmp/events.php
+APP_ROUTES_CACHE=/tmp/routes.php
+VIEW_COMPILED_PATH=/tmp/framework/views
+```
