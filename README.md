@@ -72,3 +72,7 @@ VIEW_COMPILED_PATH=/tmp/framework/views
 ## Live Demo
 
 Buka /demo.html untuk mencoba dashboard simulasi tanpa akun. Halaman statis ini memakai data contoh di sessionStorage tab pengunjung dan tidak mengakses API maupun data akun. Pilih Atur ulang untuk memulihkan data contoh. Semua rute data Laravel tetap membutuhkan autentikasi.
+
+## TLS MySQL produksi
+
+APP_ENV=production mewajibkan validasi sertifikat server MySQL dengan CA sistem atau berkas PEM tepercaya pada MYSQL_ATTR_SSL_CA. Gunakan nama DNS yang cocok dengan sertifikat. Koneksi fisik baru harus melaporkan Ssl_cipher dan TLSv1.2 atau TLSv1.3 sebelum menjalankan kueri aplikasi. Jangan menonaktifkan verifikasi bila koneksi ditolak. Periksa rantai sertifikat dan konfigurasi CA. Koneksi MySQL di lingkungan lokal tidak diubah.
