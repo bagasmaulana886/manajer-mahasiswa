@@ -9,12 +9,12 @@
 <header class="bg-white border-b">
 <div class="wrap flex items-center gap-4 py-4 flex-wrap">
 <a href="/" class="flex items-center gap-3 text-lg tracking-tight">
-<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#192f50"/><path d="M8 25V11l10 8 10-8v14" stroke="#f3ca83" stroke-width="3" fill="none"/><path d="M14 10l4 3 4-3" stroke="white" stroke-width="2" fill="none"/></svg>
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#22221f"/><path d="M8 25V11l10 8 10-8v14" stroke="#f7cc38" stroke-width="3" fill="none"/><path d="M14 10l4 3 4-3" stroke="white" stroke-width="2" fill="none"/></svg>
 Manajer Mahasiswa</a>
 @auth
 <nav class="flex text-[13px] sm:text-sm gap-2 sm:gap-5 order-last w-full sm:w-auto sm:order-none sm:ml-auto justify-between">
 @foreach(['dashboard'=>'Hari ini','cycles.index'=>'Kiriman','tasks.create'=>'Tugas','profile.edit'=>'Profil'] as $route=>$label)
-<a href="{{route($route)}}" @class(['py-2','border-b-2 border-[#bb8440]'=>request()->routeIs(explode('.',$route)[0].'*')||request()->routeIs($route)])>{{$label}}</a>
+<a href="{{route($route)}}" @class(['py-2','border-b-2 border-[#f7cc38]'=>request()->routeIs(explode('.',$route)[0].'*')||request()->routeIs($route)])>{{$label}}</a>
 @endforeach
 </nav>
 <form action="/logout" method="post" class="ml-auto sm:ml-4">@csrf<button class="text-slate-500 text-xs">Keluar</button></form>

@@ -78,7 +78,7 @@ function demo(){
 <header class="bg-white border-b">
 <div class="wrap flex items-center gap-4 py-4 flex-wrap">
 <a href="demo.html" class="flex items-center gap-3 text-lg tracking-tight">
-<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#192f50"/><path d="M8 25V11l10 8 10-8v14" stroke="#f3ca83" stroke-width="3" fill="none"/><path d="M14 10l4 3 4-3" stroke="white" stroke-width="2" fill="none"/></svg>
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#22221f"/><path d="M8 25V11l10 8 10-8v14" stroke="#f7cc38" stroke-width="3" fill="none"/><path d="M14 10l4 3 4-3" stroke="white" stroke-width="2" fill="none"/></svg>
 Manajer Mahasiswa</a>
 
 <nav class="flex text-[13px] sm:text-sm gap-2 sm:gap-5 order-last w-full sm:w-auto sm:order-none sm:ml-auto justify-between">
@@ -97,7 +97,7 @@ Manajer Mahasiswa</a>
 <div><p>Batas belanja harian</p>
 <div class="text-4xl sm:text-5xl tracking-tight font-semibold mt-1" x-text="money(Math.max(0,balance/remaining))"></div></div>
 <div><div class="row text-xs mb-2"><span x-text="'Terpakai '+money(total)"></span><span x-text="'dari '+money(available)"></span></div>
-<div class="rounded h-2 bg-white/20 overflow-hidden"><div class="h-full bg-[#f3ca83]" :style="{width:Math.min(100,total*100/Math.max(1,available))+'%'}"></div></div></div>
+<div class="rounded h-2 bg-white/20 overflow-hidden"><div class="h-full bg-[#f7cc38]" :style="{width:Math.min(100,total*100/Math.max(1,available))+'%'}"></div></div></div>
 <div class="row"><div><p x-text="'Sisa saldo · '+remaining+' hari'"></p><strong class="text-xl" x-text="money(balance)"></strong></div>
 <button x-show="end>=today" class="gold" @click="editExpense()">+ Catat pengeluaran</button><button x-show="end<today" class="gold" @click="newCycle()">Kiriman baru</button></div>
 </section>
@@ -121,7 +121,7 @@ Manajer Mahasiswa</a>
 <div class="flex gap-3 mt-2"><button class="link" @click="t.status=t.status==='Selesai'?'Belum mulai':'Selesai';save('tasks')" x-text="t.status==='Selesai'?'Buka kembali':'Tandai selesai'"></button><button @click="editTask(t)">Edit</button><button class="text-red-800" @click="remove('tasks',t.id)">Hapus</button></div></div></div></template>
 </section>
 <section class="panel" x-show="page==='home'"><h2 class="mb-4">Belanja per kategori</h2>
-<template x-for="pair in categories" :key="pair[0]"><div class="mb-4"><div class="row mb-2"><span x-text="pair[0]"></span><strong x-text="money(pair[1])"></strong></div><div class="h-2 rounded bg-slate-100"><div class="h-full rounded bg-[#627da4]" :style="{width:100*pair[1]/total+'%'}"></div></div></div></template>
+<template x-for="pair in categories" :key="pair[0]"><div class="mb-4"><div class="row mb-2"><span x-text="pair[0]"></span><strong x-text="money(pair[1])"></strong></div><div class="h-2 rounded bg-slate-100"><div class="h-full rounded bg-[#d6ad28]" :style="{width:100*pair[1]/total+'%'}"></div></div></div></template>
 <p x-show="!total">Catat pengeluaran untuk melihat ringkasan.</p></section>
 </div></div>
 <form x-show="page==='expense'" class="box" @submit.prevent="put('expenses',expense)">

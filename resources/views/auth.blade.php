@@ -3,7 +3,7 @@
 @section('content')
 <section class="grid md:grid-cols-2 rounded-3xl overflow-hidden border bg-white max-w-5xl mx-auto">
 <div class="night p-7 sm:p-12 flex flex-col justify-between gap-6">
-<div><p class="eyebrow !text-[#efca8c] mb-5">Ruang kuliah pribadi</p>
+<div><p class="eyebrow !text-[#f7cc38] mb-5">Ruang kuliah pribadi</p>
 <h1>Uang saku cukup,<br>tugas tepat waktu.</h1>
 <p class="mt-4">Hitung batas belanja dari kiriman terakhir dan lihat tugas yang paling dekat tenggatnya.</p></div>
 <div class="hidden md:block">@include('art')</div>
